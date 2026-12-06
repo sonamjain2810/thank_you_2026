@@ -23,7 +23,6 @@ class Strings {
 
   static const iosAdmobRewardedId = "ca-app-pub-8179797674906935/8371420207";
 
-
   static const androidAdmobAppId = "ca-app-pub-8179797674906935~3897889625";
 
   static const androidAdmobBannerId = "ca-app-pub-8179797674906935/6332481270";

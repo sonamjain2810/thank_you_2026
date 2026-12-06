@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'ThankYouPoemScreen.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:thank_you_2026/utils/pass_data_between_screens.dart';
 import 'package:thank_you_2026/widgets/QuotesDesign3.dart';
@@ -59,17 +60,26 @@ class _HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
-    WidgetsFlutterBinding.ensureInitialized().addPostFrameCallback(
-      (_) => initPlugin(),
-    );
 
+    // Hook up singletons synchronously.
     projectManager.listener = this;
-
     adManager.adListener = this;
-
     projectManager.startApp();
 
-    adManager.loadAdsInAdManager();
+    // ATT + MobileAds must run AFTER the first frame or iOS silently denies
+    // the ATT prompt and ads crash in release mode on real devices.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await initPlugin();
+      } catch (e) {
+        debugPrint('ATT init failed: $e');
+      }
+      try {
+        adManager.loadAdsInAdManager();
+      } catch (e) {
+        debugPrint('Ad manager init failed: $e');
+      }
+    });
   }
 
   BannerAd loadBannerAd() {
@@ -779,6 +789,20 @@ class _HomePageState extends State<HomePage>
         ),
       ),
       drawer: MyDrawer(),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ThankYouPoemScreen(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.auto_awesome),
+        label: const Text('AI Wish'),
+        backgroundColor: const Color(0xFF2E7D32),
+        foregroundColor: Colors.white,
+      ),
     );
   }
 
